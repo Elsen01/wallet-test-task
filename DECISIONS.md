@@ -75,4 +75,28 @@ To shrink it, I would build a separate `migrate` target and give the API image o
 
 Chosen: skills adapted to the code (.claude/skills)
 
-Changed: Float and in-memory lock/cache, microservices and CQRS, per-replica migrations, single-stage Dockerfile, committing the client, Jest.
+Changed:
+- Float amounts became DECIMAL: Float cannot hold money exactly.
+- In-memory lock and cache became database locks and no cache: replicas do not share memory, and nginx does not pin a client to one of them.
+- Microservices and CQRS became one application: they add network calls and files that a wallet of this size does not need.
+- Per-replica migrations became a one-off `migrate` service: migrations run in one place, and a failure stops the start-up before the API runs.
+- A single-stage Dockerfile became two stages with the `node` user.
+- The committed Prisma client is now generated on install: it cannot drift from the schema.
+- Jest became `node:test`: it is built in, and end-to-end tests need nothing more.
+
+Kept: port 3917, shutdown hooks, `make` in the image, the 17s healthcheck interval, the migration rules and the commit format, because they are project conventions that do not affect correctness.
+
+Partly followed: in the GraphQL skill, I kept loading in one method without field resolvers, but sum totals and stats in SQL, and set `Int` on each field instead of `numberScalarMode`.
+
+## What I delegated
+
+Chosen: AI assistance for code, tests and Docker setup
+
+An AI assistant was used for the wallet logic (`src/wallet.ts`), the migration,
+the tests, troubleshooting and documentation drafts.
+
+The Docker setup was written with AI assistance; I applied it and verified the
+build, the migration and both replicas.
+
+I ran the project, applied the changes, reported the errors, and ran the tests
+and manual checks.
