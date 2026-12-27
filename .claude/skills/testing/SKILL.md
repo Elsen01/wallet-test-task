@@ -1,12 +1,11 @@
 ---
 name: testing
-description: Testing conventions for this project (Jest). Use when writing or changing unit or e2e tests, spec files, mocks, or test configuration.
+description: Testing conventions for this project (node:test). Use when writing or changing tests or test configuration.
 ---
 
 # Testing
 
-- Specs live only in the `tests/` directory, mirroring the source tree
-  (`tests/wallet/transfer.service.spec.ts`), never next to the code: one
-  folder shows at a glance which modules are covered.
-- Point Jest at it: `"rootDir": "."` and `"roots": ["<rootDir>/tests"]` in
-  the `jest` section of `package.json`.
+- Tests use the built-in `node:test` runner, not Jest.
+- Tests live only in the `tests/` directory, never next to the code.
+- They are end-to-end tests against a running stack on seed data
+  (`make up`), run with `npm test`.
